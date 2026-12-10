@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h2>Create an account</h2>
+  <label>Username <input name="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9]+"></label>
+  <label>Password <input name="password" type="password" required minlength="8"></label>
+  <button>Register</button>
+  <p>Already registered? <a href="{{ url_for('login') }}">Log in</a></p>
+</form>
+{% endblock %}

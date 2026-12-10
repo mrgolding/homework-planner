@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Edit task{% endblock %}
+{% block content %}
+<form method="post" class="card narrow">
+  <h2>Edit task</h2>
+  <label>Title <input name="title" value="{{ task.title }}" required maxlength="100"></label>
+  <label>Subject
+    <select name="subject">
+      {% for s in subjects %}<option {% if s == task.subject %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Due date <input name="due_date" type="date" value="{{ task.due_date }}" required></label>
+  <label>Priority
+    <select name="priority">
+      {% for value, label in priorities.items() %}
+        <option value="{{ value }}" {% if value == task.priority %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button>Save</button>
+  <a href="{{ url_for('index') }}">Cancel</a>
+</form>
+{% endblock %}

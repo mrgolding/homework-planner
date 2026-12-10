@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" action="{{ url_for('add') }}" class="card add-form">
+  <input name="title" placeholder="What do you need to do?" required maxlength="100">
+  <select name="subject" required>
+    {% for s in subjects %}<option>{{ s }}</option>{% endfor %}
+  </select>
+  <input name="due_date" type="date" required value="{{ today }}">
+  <select name="priority">
+    {% for value, label in priorities.items() %}
+      <option value="{{ value }}" {% if value == 2 %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button>Add</button>
+</form>
+
+<nav class="filters">
+  <a href="{{ url_for('index') }}" class="{% if not current %}active{% endif %}">All</a>
+  {% for s in subjects %}
+    <a href="{{ url_for('index', subject=s) }}" class="{% if current == s %}active{% endif %}">{{ s }}</a>
+  {% endfor %}
+</nav>
+
+{% if tasks %}
+<table>
+  <thead><tr><th></th><th>Task</th><th>Subject</th><th>Due</th><th>Priority</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tasks %}
+    {% set overdue = not t.done and t.due_date < today %}
+    <tr class="{% if t.done %}done{% elif overdue %}overdue{% endif %}">
+      <td>
+        <form method="post" action="{{ url_for('toggle', task_id=t.id) }}">
+          <button class="tick" title="Mark done / not done">{{ '✔' if t.done else '○' }}</button>
+        </form>
+      </td>
+      <td>{{ t.title }}</td>
+      <td>{{ t.subject }}</td>
+      <td>{{ t.due_date }}{% if overdue %} <span class="badge">overdue</span>{% endif %}</td>
+      <td class="p{{ t.priority }}">{{ priorities[t.priority] }}</td>
+      <td>
+        <div class="actions">
+        <a href="{{ url_for('edit', task_id=t.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete', task_id=t.id) }}" onsubmit="return confirm('Delete this task?')">
+          <button class="link">Delete</button>
+        </form>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing here yet. Add your first piece of homework above.</p>
+{% endif %}
+{% endblock %}
